@@ -68,7 +68,7 @@ cat >/etc/ritmgram/web.env <<EOF
 RG_CODE=$code
 RG_APP_HASH=$(openssl rand -hex 16)
 EOF
-runuser -u rgcore -- openssl genrsa -out /var/lib/rgcore/server.pem 2048
+runuser -u rgcore -- openssl genrsa -traditional -out /var/lib/rgcore/server.pem 2048
 openssl rsa -in /var/lib/rgcore/server.pem -RSAPublicKey_out -out /opt/ritmgram/server.pub
 chmod 644 /opt/ritmgram/server.pub
 systemctl enable --now ritmgram-db ritmgram-redis

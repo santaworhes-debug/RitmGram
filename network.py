@@ -6,7 +6,7 @@ from telethon import TelegramClient, functions, types, errors, events, utils
 from telethon.crypto import rsa
 from telethon.network import ConnectionTcpAbridged
 
-rsa.add_key(Path('/opt/ritmgram/server.pub').read_bytes())
+rsa.add_key(Path('/opt/ritmgram/server.pub').read_bytes(), old=False)
 
 class LocalTransport(ConnectionTcpAbridged):
     def __init__(self, ip, port, *args, **kwargs):
