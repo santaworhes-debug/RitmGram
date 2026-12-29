@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env*
+*.session*
+*.pem
+*.key
+*.db*
+*.sqlite*
+venv/
+runtime/
+node_modules/
+*.log
