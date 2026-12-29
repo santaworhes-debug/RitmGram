@@ -35,7 +35,7 @@ maxmemory-policy noeviction
 EOF
 chown rgcache:rgcache /var/lib/rgcache/redis.conf
 cat >/etc/ritmgram/core.env <<EOF
-GOMEMLIMIT=110MiB
+GOMEMLIMIT=200MiB
 GOMAXPROCS=2
 TELESRV_LISTEN=127.0.0.1:2398
 TELESRV_ADVERTISE_IP=127.0.0.1

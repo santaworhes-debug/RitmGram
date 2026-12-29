@@ -1,0 +1,8 @@
+[Unit]
+Description=RitmGram host swap reserve
+
+[Swap]
+What=/opt/ritmgram/swap
+
+[Install]
+WantedBy=swap.target

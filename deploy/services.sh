@@ -39,6 +39,6 @@ EOF
 }
 service db rgdata 128M "" "/usr/lib/postgresql/18/bin/postgres -D /var/lib/rgdata/pg" "OOMPolicy=kill"
 service redis rgcache 48M "" "/opt/ritmgram/packages/usr/bin/redis-server /var/lib/rgcache/redis.conf" "Environment=LD_LIBRARY_PATH=/opt/ritmgram/packages/usr/lib/x86_64-linux-gnu"
-service core rgcore 200M "ritmgram-db.service ritmgram-redis.service" "/opt/ritmgram/telesrv" "EnvironmentFile=/etc/ritmgram/core.env"
+service core rgcore 320M "ritmgram-db.service ritmgram-redis.service" "/opt/ritmgram/telesrv" "EnvironmentFile=/etc/ritmgram/core.env"
 service web rgweb 156M "ritmgram-core.service" "/opt/ritmgram/venv/bin/python /opt/ritmgram/site/server.py" "EnvironmentFile=/etc/ritmgram/web.env"
 systemctl daemon-reload
