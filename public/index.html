@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#398af7"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>RitmGram</title><link rel="icon" href="/icon.svg"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<main id="auth" class="wall">
+<section class="card">
+<div class="brand"><img src="/icon.svg" width="82" height="82" alt=""><i></i><i></i><i></i></div>
+<h1>RitmGram</h1>
+<p>Ваши чаты на собственном сервере</p>
+<div class="switch"><button id="login" class="active">Вход</button><button id="signup">Регистрация</button></div>
+<form id="gate">
+<label hidden id="namebox">Ваше имя<input name="name" autocomplete="name" maxlength="40" placeholder="Например, Анна"></label>
+<label>Имя пользователя<div class="field"><b>@</b><input name="user" required maxlength="24" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="username"></div></label>
+<label>Пароль<div class="field"><input name="pass" required type="password" maxlength="128" autocomplete="current-password" placeholder="Введите пароль"><button type="button" class="icon" id="eye" title="Показать пароль"></button></div></label>
+<small id="hint" hidden>Логин от 4 символов, латиница, цифры и _. Пароль от 10 символов. Используйте новый пароль.</small>
+<div id="error" role="alert"></div>
+<button class="primary" id="enter">Войти</button>
+</form>
+<footer>Независимая сеть на базе GramSRV</footer>
+</section>
+</main>
+<main id="app" hidden>
+<aside>
+<header><button class="icon" id="menu" title="Меню"></button><h2>RitmGram</h2><button class="icon accent" id="new" title="Новый чат"></button></header>
+<div id="searchbar"><input id="query" type="search" placeholder="Поиск чатов и людей" autocomplete="off"></div>
+<nav id="filters"><button class="selected">Все</button><button>Личные</button><button>Группы</button><button>Каналы</button></nav>
+<div id="list"></div>
+<div id="connection" hidden>Восстанавливаем соединение…</div>
+</aside>
+<section id="chat" class="wall">
+<div id="empty"><img src="/icon.svg" alt="" width="94"><h2>Добро пожаловать!</h2><p>Найдите собеседника по @имени<br>или сохраните заметку в Избранном.</p><button class="primary" id="start">Начать общение</button></div>
+<header hidden id="head"><button id="back" class="icon" title="К списку чатов"></button><button id="info"></button><button id="find" class="icon" title="Поиск в чате"></button><button id="more" class="icon" title="Действия"></button></header>
+<div id="searchline" hidden><input type="search" placeholder="Поиск в переписке"><button class="icon" title="Закрыть"></button></div>
+<div id="flow" hidden><div id="messages"></div></div>
+<button id="down" class="icon" hidden title="Вниз"></button>
+<div id="bottom" hidden>
+<div id="preview" hidden></div>
+<form id="compose">
+<button class="icon" type="button" title="Эмодзи" id="smile"></button>
+<textarea rows="1" maxlength="4000" placeholder="Сообщение" aria-label="Сообщение"></textarea>
+<input type="file" id="file" hidden>
+<button class="icon" type="button" id="clip" title="Прикрепить файл"></button>
+<button class="icon" type="submit" id="send" title="Отправить"></button>
+</form>
+</div>
+</section>
+</main>
+<dialog id="modal"></dialog><div id="pop" hidden></div><div role="status" hidden id="toast"></div>
+</body></html>

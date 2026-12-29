@@ -1,0 +1,15 @@
+{
+  "name": "RitmGram",
+  "short_name": "RitmGram",
+  "display": "standalone",
+  "start_url": "/",
+  "theme_color": "#398af7",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
