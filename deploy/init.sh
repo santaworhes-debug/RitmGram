@@ -8,7 +8,10 @@ install -m700 -d /etc/ritmgram
 dbpass=$(openssl rand -hex 24)
 cachepass=$(openssl rand -hex 24)
 code=$(python3 -c 'import secrets; print(10000000+secrets.randbelow(90000000))')
-runuser -u rgdata -- /usr/lib/postgresql/18/bin/initdb -D /var/lib/rgdata/pg --locale=C.UTF-8 -U telesrv --auth-local=peer --auth-host=scram-sha-256 --pwfile=/dev/stdin <<<"$dbpass" >/dev/null
+install -o rgdata -m 600 /dev/null /var/lib/rgdata/init.pw
+trap "rm -f /var/lib/rgdata/init.pw" EXIT
+printf "%s\n" "$dbpass" > /var/lib/rgdata/init.pw
+runuser -u rgdata -- /usr/lib/postgresql/18/bin/initdb -D /var/lib/rgdata/pg --locale=C.UTF-8 -U telesrv --auth-local=peer --auth-host=scram-sha-256 --pwfile=/var/lib/rgdata/init.pw >/dev/null
 cat >>/var/lib/rgdata/pg/postgresql.conf <<'EOF'
 listen_addresses='127.0.0.1'
 port=15432
