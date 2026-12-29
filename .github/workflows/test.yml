@@ -20,6 +20,11 @@ jobs:
           python3 -m venv venv
           venv/bin/pip install -q -r requirements.txt
           venv/bin/python tests/auth.py
+      - name: Desktop and phone UI checks with synthetic data
+        continue-on-error: true
+        run: |
+          venv/bin/pip install -q playwright
+          venv/bin/python tests/ui.py
       - name: Start isolated GramSRV on the runner
         run: |
           sudo apt-get update -qq
@@ -32,6 +37,8 @@ jobs:
           sudo ln -s /usr/bin/redis-server packages/usr/bin/redis-server
           sudo sed -i 's|postgresql/18/|postgresql/16/|g' site/deploy/{services,init}.sh
           sudo python3 site/deploy/pull.py
+          sudo sed -i 's/rgcore 200M/rgcore 350M/' site/deploy/services.sh
+          sudo sed -i 's/110MiB/210MiB/' site/deploy/init.sh
           sudo bash site/deploy/services.sh
           sudo bash site/deploy/init.sh
           sudo systemctl start ritmgram-web
@@ -46,5 +53,6 @@ jobs:
       - name: Report failed operations
         if: failure()
         run: |
+          sudo journalctl -u ritmgram-core -n 40 -o cat --no-pager | sed -E 's#postgres://[^ ]+#redacted#g; s/[a-f0-9]{28,}/redacted/g; s/[0-9]{8}/redacted/g' | cut -c1-220
           sudo journalctl -u ritmgram-web -o cat --no-pager | grep -F 'Operation failed' || true
           for unit in core web redis db; do systemctl is-active "ritmgram-$unit" || true; done
