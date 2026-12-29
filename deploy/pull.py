@@ -6,8 +6,9 @@ def get(path):
 def manifest(tag):
  data=get('manifests/'+tag).read()
  print('digest',hashlib.sha256(data).hexdigest())
+ if tag.startswith('sha256:') and 'sha256:'+hashlib.sha256(data).hexdigest()!=tag:raise ValueError('image digest mismatch')
  return json.loads(data)
-m=manifest('main')
+m=manifest('sha256:27584ecc14ad5746c88a28aeca1f481bb6e763526147602dbf01dff5cd9dd03a')
 if 'manifests' in m:
  m=manifest(next(x['digest'] for x in m['manifests'] if x.get('platform',{}).get('architecture')=='amd64'))
 print('revision',json.load(get('blobs/'+m['config']['digest']))['config'].get('Labels',{}).get('org.opencontainers.image.revision'))

@@ -1,0 +1,50 @@
+name: Test RitmGram
+on:
+  push:
+    branches: [main]
+    paths: ['**.py', 'public/**', '.github/workflows/test.yml', 'deploy/**', 'requirements.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Static and account tests
+        run: |
+          node --check public/app.js
+          python3 -m venv venv
+          venv/bin/pip install -q -r requirements.txt
+          venv/bin/python tests/auth.py
+      - name: Start isolated GramSRV on the runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq redis-server postgresql-16
+          sudo mkdir /opt/ritmgram
+          sudo cp -a "$GITHUB_WORKSPACE" /opt/ritmgram/site
+          cd /opt/ritmgram
+          sudo mv site/venv .
+          sudo mkdir -p packages/usr/bin
+          sudo ln -s /usr/bin/redis-server packages/usr/bin/redis-server
+          sudo sed -i 's|postgresql/18/|postgresql/16/|g' site/deploy/{services,init}.sh
+          sudo python3 site/deploy/pull.py
+          sudo bash site/deploy/services.sh
+          sudo bash site/deploy/init.sh
+          sudo systemctl start ritmgram-web
+          for i in {1..80}; do
+            if ss -lnt | grep -q '127.0.0.1:2398 '; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Test two users and attachments
+        run: |
+          sudo systemd-run --quiet --wait --pipe --collect -p User=rgweb -p WorkingDirectory=/var/lib/rgweb -p IPAddressDeny=any -p IPAddressAllow=localhost -p EnvironmentFile=/etc/ritmgram/web.env -p Environment=PYTHONPATH=/opt/ritmgram/site -p RuntimeMaxSec=110 /opt/ritmgram/venv/bin/python -u /opt/ritmgram/site/tests/roundtrip.py
+      - name: Report failed operations
+        if: failure()
+        run: |
+          sudo journalctl -u ritmgram-web -o cat --no-pager | grep -F 'Operation failed' || true
+          for unit in core web redis db; do systemctl is-active "ritmgram-$unit" || true; done
