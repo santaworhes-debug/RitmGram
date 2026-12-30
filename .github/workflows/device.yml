@@ -1,0 +1,34 @@
+name: Verify signed APK
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/device.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and verify the release
+        run: |
+          curl --retry 2 -fsS -o RitmGram.apk https://ritmgram.144-31-203-153.sslip.io/RitmGram.apk
+          echo 'f4540e7844d47f7d7be979dd90e4b26ff8a5252930f828fcc9f0358e79127c17  RitmGram.apk' | sha256sum --check
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose RitmGram.apk
+          curl -sS -o /dev/null -w "%{http_code}" https://ritmgram.144-31-203-153.sslip.io/api/me | grep -q 401
+      - name: Prepare emulator acceleration on the temporary runner
+        run: sudo setfacl -m u:$USER:rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install RitmGram.apk
+            adb shell am start -W -n chat.ritmgram.android/.MainActivity
+            sleep 12
+            adb shell uiautomator dump /sdcard/screen.xml
+            adb shell cat /sdcard/screen.xml | grep -o 'text="[^"]*"' | head -40
+            adb shell cat /sdcard/screen.xml | grep -q 'Регистрация'
