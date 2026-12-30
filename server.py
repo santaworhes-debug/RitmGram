@@ -68,8 +68,8 @@ def bump(uid):
 
 async def client(user):
     uid = user['id']
-    access[uid] = time.monotonic()
     async with locks.setdefault(uid, asyncio.Lock()):
+        access[uid] = time.monotonic()
         if uid not in clients:
             c = await connect(user['path'])
             if not await c.is_user_authorized():
@@ -161,6 +161,14 @@ async def auth(req):
 @routes.post('/api/logout')
 async def logout(req):
     db.execute("DELETE FROM sessions WHERE key=?",(digest(req.cookies[cookie]),))
+    uid=req["user"]["id"]
+    if not one("SELECT 1 FROM sessions WHERE uid=? AND expires>?",uid,int(time.time())):
+        async with locks.setdefault(uid,asyncio.Lock()):
+            c=clients.pop(uid,None)
+            if c:
+                await c.disconnect()
+            access.pop(uid,None)
+            bump(uid)
     response=web.json_response({})
     response.del_cookie(cookie, path='/',secure=True,httponly=True,samesite="Strict")
     return response

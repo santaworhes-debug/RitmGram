@@ -77,6 +77,9 @@ async def main():
                     failed.append(kind)
             assert not failed,failed
         finally:
+            for x in (a,b):
+                if 'cookies' in x:
+                    await call(x,'logout',{})
             for login in created:
                 row=db.execute('SELECT id,path FROM users WHERE login=?',(login,)).fetchone()
                 if not row:continue
@@ -91,6 +94,7 @@ async def main():
                         await c.disconnect()
                 except Exception as e:
                     print('Cleanup',type(e).__name__)
+                    raise
                 db.execute('DELETE FROM sessions WHERE uid=?',(uid,))
                 db.execute('DELETE FROM users WHERE id=?',(uid,))
                 for f in Path('.').glob(p+'.session*'): f.unlink()
