@@ -1,0 +1,22 @@
+name: Publish signed Android 1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify the signed package
+        run: |
+          curl --retry 2 -fsS -o RitmGram.apk https://ritmgram.144-31-203-153.sslip.io/RitmGram.apk
+          echo 'f4540e7844d47f7d7be979dd90e4b26ff8a5252930f828fcc9f0358e79127c17  RitmGram.apk' | sha256sum --check
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose RitmGram.apk
+      - name: Create the versioned download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 RitmGram.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RitmGram 1.0 · Android" --notes "Android 7.0+. Веб-клиент для частной сети RitmGram на GramSRV. Нужен интернет. SHA-256 — f4540e7844d47f7d7be979dd90e4b26ff8a5252930f828fcc9f0358e79127c17"
