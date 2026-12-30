@@ -3,10 +3,10 @@ import os
 import secrets
 from pathlib import Path
 from telethon import TelegramClient, functions, types, errors, events, utils
-from telethon.crypto import rsa
+import transport
 from telethon.network import ConnectionTcpAbridged
 
-rsa.add_key(Path('/opt/ritmgram/server.pub').read_bytes(), old=False)
+transport.install()
 
 class LocalTransport(ConnectionTcpAbridged):
     def __init__(self, ip, port, *args, **kwargs):
