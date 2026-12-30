@@ -1,0 +1,29 @@
+name: Build Android
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          if [ ! -f "$ANDROID_HOME/build-tools/35.0.0/d8" ] || [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-35"
+          fi
+          bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-unsigned
+          path: android/out/unsigned.apk
+      - name: Export public unsigned package for offline signing
+        run: |
+          base64 -w 512 android/out/unsigned.apk | sed 's/^/RGAPK /'
+          echo ""
