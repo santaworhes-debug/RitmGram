@@ -1,4 +1,4 @@
-"""MTProto RSA_PAD for Telethon 1.46, https://core.telegram.org/mtproto/auth_key (4.1)."""
+"""MTProto RSA_PAD for Telethon 1.45, https://core.telegram.org/mtproto/auth_key (4.1)."""
 from hashlib import sha256
 from pathlib import Path
 from secrets import token_bytes
